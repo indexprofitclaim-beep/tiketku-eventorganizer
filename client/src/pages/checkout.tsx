@@ -77,6 +77,7 @@ export default function Checkout() {
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
   const [copiedField, setCopiedField] = useState<string>("");
   const [paymentStatus, setPaymentStatus] = useState<"pending" | "confirmed">("pending");
+  const [orderId, setOrderId] = useState<string>("");
 
   const { data: events, isLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
@@ -101,8 +102,14 @@ export default function Checkout() {
         selectedSeats: seats,
         totalPrice: price
       });
+      
+      // Generate Order ID hanya sekali
+      if (!orderId) {
+        const newOrderId = `TKT${Date.now()}${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+        setOrderId(newOrderId);
+      }
     }
-  }, [location, params]);
+  }, [location, params, orderId]);
 
   if (!match || !params?.eventId) {
     return <div>Checkout tidak valid</div>;
@@ -146,8 +153,7 @@ export default function Checkout() {
     setPaymentStatus("confirmed");
   };
 
-  // Generate order ID
-  const orderId = `TKT${Date.now()}${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+  // Order ID sudah di-generate di useEffect
 
   return (
     <div className="min-h-screen bg-background">

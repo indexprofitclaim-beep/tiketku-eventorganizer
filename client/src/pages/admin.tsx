@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,8 @@ import {
   Eye,
   DollarSign,
   TrendingUp,
-  Clock
+  Clock,
+  CreditCard
 } from "lucide-react";
 import { Event, Attendee } from "@shared/schema";
 import EventForm from "@/components/events/event-form";
@@ -38,6 +39,13 @@ interface WebsiteSettings {
   secondaryColor: string;
 }
 
+interface BankAccount {
+  bank: string;
+  accountNumber: string;
+  accountName: string;
+  code: string;
+}
+
 export default function AdminPage() {
   const [selectedEvent, setSelectedEvent] = useState<Event | undefined>();
   const [isEventFormOpen, setIsEventFormOpen] = useState(false);
@@ -50,7 +58,41 @@ export default function AdminPage() {
     secondaryColor: "#EC4899"
   });
 
+  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([
+    {
+      bank: "Bank BCA",
+      accountNumber: "1234567890",
+      accountName: "TIKETKU INDONESIA",
+      code: "014"
+    },
+    {
+      bank: "Bank Mandiri", 
+      accountNumber: "0987654321",
+      accountName: "TIKETKU INDONESIA",
+      code: "008"
+    },
+    {
+      bank: "Bank BNI",
+      accountNumber: "1122334455",
+      accountName: "TIKETKU INDONESIA", 
+      code: "009"
+    }
+  ]);
+
   const queryClient = useQueryClient();
+
+  // Load bank accounts from localStorage on component mount
+  useEffect(() => {
+    const savedBankAccounts = localStorage.getItem('bankAccounts');
+    if (savedBankAccounts) {
+      setBankAccounts(JSON.parse(savedBankAccounts));
+    }
+
+    const savedWebsiteSettings = localStorage.getItem('websiteSettings');
+    if (savedWebsiteSettings) {
+      setWebsiteSettings(JSON.parse(savedWebsiteSettings));
+    }
+  }, []);
 
   const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
@@ -94,6 +136,30 @@ export default function AdminPage() {
     // Save to localStorage for now (in production, this would be saved to database)
     localStorage.setItem('websiteSettings', JSON.stringify(websiteSettings));
     alert('Pengaturan website berhasil disimpan!');
+  };
+
+  const saveBankAccounts = () => {
+    localStorage.setItem('bankAccounts', JSON.stringify(bankAccounts));
+    alert('Rekening bank berhasil disimpan!');
+  };
+
+  const addBankAccount = () => {
+    setBankAccounts([...bankAccounts, {
+      bank: "",
+      accountNumber: "",
+      accountName: "TIKETKU INDONESIA",
+      code: ""
+    }]);
+  };
+
+  const updateBankAccount = (index: number, field: keyof BankAccount, value: string) => {
+    const updated = [...bankAccounts];
+    updated[index] = { ...updated[index], [field]: value };
+    setBankAccounts(updated);
+  };
+
+  const deleteBankAccount = (index: number) => {
+    setBankAccounts(bankAccounts.filter((_, i) => i !== index));
   };
 
   return (
@@ -428,6 +494,85 @@ export default function AdminPage() {
                       }))}
                       placeholder="Platform tiket konser terpercaya di Indonesia"
                     />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>💳 Rekening Bank</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-4">
+                    {bankAccounts.map((account, index) => (
+                      <div key={index} className="p-4 border rounded-lg space-y-3">
+                        <div className="flex justify-between items-center">
+                          <h5 className="font-medium">Rekening {index + 1}</h5>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => deleteBankAccount(index)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label>Nama Bank</Label>
+                            <Input
+                              value={account.bank}
+                              onChange={(e) => updateBankAccount(index, 'bank', e.target.value)}
+                              placeholder="Bank BCA"
+                            />
+                          </div>
+                          <div>
+                            <Label>Kode Bank</Label>
+                            <Input
+                              value={account.code}
+                              onChange={(e) => updateBankAccount(index, 'code', e.target.value)}
+                              placeholder="014"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label>Nomor Rekening</Label>
+                          <Input
+                            value={account.accountNumber}
+                            onChange={(e) => updateBankAccount(index, 'accountNumber', e.target.value)}
+                            placeholder="1234567890"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>Nama Pemilik</Label>
+                          <Input
+                            value={account.accountName}
+                            onChange={(e) => updateBankAccount(index, 'accountName', e.target.value)}
+                            placeholder="TIKETKU INDONESIA"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={addBankAccount}
+                      className="flex-1"
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Tambah Rekening
+                    </Button>
+                    <Button
+                      onClick={saveBankAccounts}
+                      className="flex-1"
+                    >
+                      💾 Simpan Rekening
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

@@ -20,6 +20,13 @@ interface CheckoutData {
   totalPrice: number;
 }
 
+interface BankAccount {
+  bank: string;
+  accountNumber: string;
+  accountName: string;
+  code: string;
+}
+
 const ticketTypes = [
   {
     id: "vip",
@@ -51,26 +58,6 @@ const ticketTypes = [
   }
 ];
 
-const bankAccounts = [
-  {
-    bank: "Bank BCA",
-    accountNumber: "1234567890",
-    accountName: "TIKETKU INDONESIA",
-    code: "014"
-  },
-  {
-    bank: "Bank Mandiri", 
-    accountNumber: "0987654321",
-    accountName: "TIKETKU INDONESIA",
-    code: "008"
-  },
-  {
-    bank: "Bank BNI",
-    accountNumber: "1122334455",
-    accountName: "TIKETKU INDONESIA", 
-    code: "009"
-  }
-];
 
 export default function Checkout() {
   const [match, params] = useRoute("/checkout/:eventId");
@@ -80,10 +67,38 @@ export default function Checkout() {
   const [paymentStatus, setPaymentStatus] = useState<"pending" | "waiting_proof" | "proof_uploaded" | "confirmed">("pending");
   const [orderId, setOrderId] = useState<string>("");
   const [proofUploadURL, setProofUploadURL] = useState<string>("");
+  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([
+    {
+      bank: "Bank BCA",
+      accountNumber: "1234567890",
+      accountName: "TIKETKU INDONESIA",
+      code: "014"
+    },
+    {
+      bank: "Bank Mandiri", 
+      accountNumber: "0987654321",
+      accountName: "TIKETKU INDONESIA",
+      code: "008"
+    },
+    {
+      bank: "Bank BNI",
+      accountNumber: "1122334455",
+      accountName: "TIKETKU INDONESIA", 
+      code: "009"
+    }
+  ]);
 
   const { data: events, isLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
   });
+
+  useEffect(() => {
+    // Load bank accounts from localStorage (set by admin)
+    const savedBankAccounts = localStorage.getItem('bankAccounts');
+    if (savedBankAccounts) {
+      setBankAccounts(JSON.parse(savedBankAccounts));
+    }
+  }, []);
 
   useEffect(() => {
     // Parse URL parameters untuk mendapatkan data checkout

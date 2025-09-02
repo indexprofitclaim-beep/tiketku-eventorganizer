@@ -24,11 +24,16 @@ export default function Header() {
             <div className="flex items-center">
               <Link href="/" className="flex items-center">
                 <img 
-                  src="/images/tiketku-logo.png" 
+                  src="/images/tiketku-logo.png?v=1" 
                   alt="TIKETKU INDONESIA" 
                   className="h-10 w-auto object-contain"
                   data-testid="logo-image"
+                  onError={(e) => {
+                    console.error('Logo failed to load');
+                    e.currentTarget.style.display = 'none';
+                  }}
                 />
+                <span className="text-xl font-bold text-primary ml-2">TIKETKU INDONESIA</span>
               </Link>
             </div>
             

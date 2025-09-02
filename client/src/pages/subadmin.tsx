@@ -9,10 +9,10 @@ import { Trash2, Edit, Plus, CreditCard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface BankAccount {
-  id: string;
-  bankName: string;
+  bank: string;
   accountNumber: string;
-  accountHolder: string;
+  accountName: string;
+  code: string;
 }
 
 export default function SubAdmin() {
@@ -21,9 +21,10 @@ export default function SubAdmin() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<BankAccount | null>(null);
   const [formData, setFormData] = useState({
-    bankName: "",
+    bank: "",
     accountNumber: "",
-    accountHolder: ""
+    accountName: "",
+    code: ""
   });
   const { toast } = useToast();
 
@@ -46,7 +47,7 @@ export default function SubAdmin() {
   };
 
   const handleCreateAccount = () => {
-    if (!formData.bankName || !formData.accountNumber || !formData.accountHolder) {
+    if (!formData.bank || !formData.accountNumber || !formData.accountName || !formData.code) {
       toast({
         title: "Error",
         description: "Semua field harus diisi",
@@ -55,15 +56,10 @@ export default function SubAdmin() {
       return;
     }
 
-    const newAccount: BankAccount = {
-      id: Date.now().toString(),
-      ...formData
-    };
-
-    const updatedAccounts = [...bankAccounts, newAccount];
+    const updatedAccounts = [...bankAccounts, formData];
     saveBankAccounts(updatedAccounts);
     
-    setFormData({ bankName: "", accountNumber: "", accountHolder: "" });
+    setFormData({ bank: "", accountNumber: "", accountName: "", code: "" });
     setIsCreateModalOpen(false);
     
     toast({
@@ -73,7 +69,7 @@ export default function SubAdmin() {
   };
 
   const handleEditAccount = () => {
-    if (!editingAccount || !formData.bankName || !formData.accountNumber || !formData.accountHolder) {
+    if (!editingAccount || !formData.bank || !formData.accountNumber || !formData.accountName || !formData.code) {
       toast({
         title: "Error",
         description: "Semua field harus diisi",
@@ -82,14 +78,18 @@ export default function SubAdmin() {
       return;
     }
 
-    const updatedAccounts = bankAccounts.map(account =>
-      account.id === editingAccount.id ? { ...account, ...formData } : account
+    const editIndex = bankAccounts.findIndex(account => 
+      account.bank === editingAccount.bank && account.accountNumber === editingAccount.accountNumber
     );
     
-    saveBankAccounts(updatedAccounts);
+    if (editIndex !== -1) {
+      const updatedAccounts = [...bankAccounts];
+      updatedAccounts[editIndex] = formData;
+      saveBankAccounts(updatedAccounts);
+    }
     
     setEditingAccount(null);
-    setFormData({ bankName: "", accountNumber: "", accountHolder: "" });
+    setFormData({ bank: "", accountNumber: "", accountName: "", code: "" });
     setIsEditModalOpen(false);
     
     toast({
@@ -98,9 +98,9 @@ export default function SubAdmin() {
     });
   };
 
-  const handleDeleteAccount = (accountId: string) => {
+  const handleDeleteAccount = (index: number) => {
     if (confirm("Apakah Anda yakin ingin menghapus rekening ini?")) {
-      const updatedAccounts = bankAccounts.filter(account => account.id !== accountId);
+      const updatedAccounts = bankAccounts.filter((_, i) => i !== index);
       saveBankAccounts(updatedAccounts);
       
       toast({
@@ -113,15 +113,16 @@ export default function SubAdmin() {
   const openEditModal = (account: BankAccount) => {
     setEditingAccount(account);
     setFormData({
-      bankName: account.bankName,
+      bank: account.bank,
       accountNumber: account.accountNumber,
-      accountHolder: account.accountHolder
+      accountName: account.accountName,
+      code: account.code
     });
     setIsEditModalOpen(true);
   };
 
   const resetForm = () => {
-    setFormData({ bankName: "", accountNumber: "", accountHolder: "" });
+    setFormData({ bank: "", accountNumber: "", accountName: "", code: "" });
     setEditingAccount(null);
   };
 
@@ -155,11 +156,11 @@ export default function SubAdmin() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="bankName">Nama Bank</Label>
+                    <Label htmlFor="bank">Nama Bank</Label>
                     <Input
-                      id="bankName"
-                      value={formData.bankName}
-                      onChange={(e) => setFormData({...formData, bankName: e.target.value})}
+                      id="bank"
+                      value={formData.bank}
+                      onChange={(e) => setFormData({...formData, bank: e.target.value})}
                       placeholder="Contoh: Bank BCA"
                       data-testid="input-bank-name"
                     />
@@ -175,13 +176,23 @@ export default function SubAdmin() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="accountHolder">Nama Pemegang Rekening</Label>
+                    <Label htmlFor="accountName">Nama Pemegang Rekening</Label>
                     <Input
-                      id="accountHolder"
-                      value={formData.accountHolder}
-                      onChange={(e) => setFormData({...formData, accountHolder: e.target.value})}
+                      id="accountName"
+                      value={formData.accountName}
+                      onChange={(e) => setFormData({...formData, accountName: e.target.value})}
                       placeholder="Contoh: PT Tiketku Indonesia"
                       data-testid="input-account-holder"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="code">Kode Bank</Label>
+                    <Input
+                      id="code"
+                      value={formData.code}
+                      onChange={(e) => setFormData({...formData, code: e.target.value})}
+                      placeholder="Contoh: 014"
+                      data-testid="input-bank-code"
                     />
                   </div>
                   <Button onClick={handleCreateAccount} className="w-full" data-testid="button-create-account">
@@ -205,8 +216,8 @@ export default function SubAdmin() {
                 </CardContent>
               </Card>
             ) : (
-              bankAccounts.map((account) => (
-                <Card key={account.id}>
+              bankAccounts.map((account, index) => (
+                <Card key={index}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
@@ -214,9 +225,12 @@ export default function SubAdmin() {
                           <CreditCard className="h-6 w-6 text-primary" />
                         </div>
                         <div>
-                          <h3 className="font-semibold text-lg">{account.bankName}</h3>
+                          <h3 className="font-semibold text-lg">{account.bank}</h3>
                           <p className="text-muted-foreground">
-                            {account.accountNumber} - {account.accountHolder}
+                            {account.accountNumber} - {account.accountName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Kode Bank: {account.code}
                           </p>
                         </div>
                       </div>
@@ -226,7 +240,7 @@ export default function SubAdmin() {
                           variant="outline"
                           size="sm"
                           onClick={() => openEditModal(account)}
-                          data-testid={`button-edit-${account.id}`}
+                          data-testid={`button-edit-${index}`}
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           Edit
@@ -234,9 +248,9 @@ export default function SubAdmin() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleDeleteAccount(account.id)}
+                          onClick={() => handleDeleteAccount(index)}
                           className="text-destructive hover:text-destructive"
-                          data-testid={`button-delete-${account.id}`}
+                          data-testid={`button-delete-${index}`}
                         >
                           <Trash2 className="h-4 w-4 mr-1" />
                           Hapus
@@ -257,11 +271,11 @@ export default function SubAdmin() {
               </DialogHeader>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="editBankName">Nama Bank</Label>
+                  <Label htmlFor="editBank">Nama Bank</Label>
                   <Input
-                    id="editBankName"
-                    value={formData.bankName}
-                    onChange={(e) => setFormData({...formData, bankName: e.target.value})}
+                    id="editBank"
+                    value={formData.bank}
+                    onChange={(e) => setFormData({...formData, bank: e.target.value})}
                     placeholder="Contoh: Bank BCA"
                   />
                 </div>
@@ -275,12 +289,21 @@ export default function SubAdmin() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="editAccountHolder">Nama Pemegang Rekening</Label>
+                  <Label htmlFor="editAccountName">Nama Pemegang Rekening</Label>
                   <Input
-                    id="editAccountHolder"
-                    value={formData.accountHolder}
-                    onChange={(e) => setFormData({...formData, accountHolder: e.target.value})}
+                    id="editAccountName"
+                    value={formData.accountName}
+                    onChange={(e) => setFormData({...formData, accountName: e.target.value})}
                     placeholder="Contoh: PT Tiketku Indonesia"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="editCode">Kode Bank</Label>
+                  <Input
+                    id="editCode"
+                    value={formData.code}
+                    onChange={(e) => setFormData({...formData, code: e.target.value})}
+                    placeholder="Contoh: 014"
                   />
                 </div>
                 <Button onClick={handleEditAccount} className="w-full">

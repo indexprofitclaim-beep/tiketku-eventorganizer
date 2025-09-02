@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
+import AdminLogin from "@/components/admin-login";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ interface BankAccount {
 }
 
 export default function SubAdmin() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -27,6 +29,46 @@ export default function SubAdmin() {
     code: ""
   });
   const { toast } = useToast();
+
+  // Check admin authentication on component mount
+  useEffect(() => {
+    const checkAuth = () => {
+      const authenticated = localStorage.getItem("adminAuthenticated");
+      const loginTime = localStorage.getItem("adminLoginTime");
+      
+      if (authenticated && loginTime) {
+        const now = Date.now();
+        const login = parseInt(loginTime);
+        const hoursPassed = (now - login) / (1000 * 60 * 60);
+        
+        // Admin session expires after 8 hours
+        if (hoursPassed < 8) {
+          setIsAuthenticated(true);
+        } else {
+          localStorage.removeItem("adminAuthenticated");
+          localStorage.removeItem("adminLoginTime");
+          setIsAuthenticated(false);
+        }
+      }
+    };
+    
+    checkAuth();
+  }, []);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("adminAuthenticated");
+    localStorage.removeItem("adminLoginTime");
+    setIsAuthenticated(false);
+  };
+
+  // If not authenticated, show login screen
+  if (!isAuthenticated) {
+    return <AdminLogin onLogin={handleLogin} />;
+  }
 
   // Load bank accounts from localStorage
   useEffect(() => {
@@ -168,13 +210,15 @@ export default function SubAdmin() {
               </p>
             </div>
             
-            <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={() => resetForm()}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Tambah Rekening
-                </Button>
-              </DialogTrigger>
+            <div className="flex space-x-3">
+            
+              <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+                <DialogTrigger asChild>
+                  <Button onClick={() => resetForm()}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Tambah Rekening
+                  </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Tambah Rekening Bank Baru</DialogTitle>
@@ -226,6 +270,16 @@ export default function SubAdmin() {
                 </div>
               </DialogContent>
             </Dialog>
+              
+            <Button 
+              variant="outline" 
+              onClick={handleLogout}
+              className="text-destructive hover:text-destructive"
+              data-testid="button-subadmin-logout"
+            >
+              Logout
+            </Button>
+            </div>
           </div>
 
           {/* Bank Accounts List */}

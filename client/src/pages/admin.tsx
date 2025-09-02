@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
+import AdminLogin from "@/components/admin-login";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +48,7 @@ interface BankAccount {
 }
 
 export default function AdminPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | undefined>();
   const [isEventFormOpen, setIsEventFormOpen] = useState(false);
   const [websiteSettings, setWebsiteSettings] = useState<WebsiteSettings>({
@@ -57,6 +59,46 @@ export default function AdminPage() {
     primaryColor: "#8B5CF6",
     secondaryColor: "#EC4899"
   });
+
+  // Check admin authentication on component mount
+  useEffect(() => {
+    const checkAuth = () => {
+      const authenticated = localStorage.getItem("adminAuthenticated");
+      const loginTime = localStorage.getItem("adminLoginTime");
+      
+      if (authenticated && loginTime) {
+        const now = Date.now();
+        const login = parseInt(loginTime);
+        const hoursPassed = (now - login) / (1000 * 60 * 60);
+        
+        // Admin session expires after 8 hours
+        if (hoursPassed < 8) {
+          setIsAuthenticated(true);
+        } else {
+          localStorage.removeItem("adminAuthenticated");
+          localStorage.removeItem("adminLoginTime");
+          setIsAuthenticated(false);
+        }
+      }
+    };
+    
+    checkAuth();
+  }, []);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("adminAuthenticated");
+    localStorage.removeItem("adminLoginTime");
+    setIsAuthenticated(false);
+  };
+
+  // If not authenticated, show login screen
+  if (!isAuthenticated) {
+    return <AdminLogin onLogin={handleLogin} />;
+  }
 
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([
     {
@@ -167,13 +209,24 @@ export default function AdminPage() {
       <Header />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            🛠️ Admin Dashboard
-          </h1>
-          <p className="text-muted-foreground">
-            Kelola semua aspek website TIKETKU INDONESIA
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              🛠️ Admin Dashboard
+            </h1>
+            <p className="text-muted-foreground">
+              Kelola semua aspek website TIKETKU INDONESIA
+            </p>
+          </div>
+          
+          <Button 
+            variant="outline" 
+            onClick={handleLogout}
+            className="text-destructive hover:text-destructive"
+            data-testid="button-admin-logout"
+          >
+            Logout Admin
+          </Button>
         </div>
 
         <Tabs defaultValue="analytics" className="space-y-6">

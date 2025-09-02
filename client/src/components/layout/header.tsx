@@ -21,9 +21,15 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-8">
-            <div className="flex items-center space-x-2">
-              <Calendar className="text-primary text-2xl" />
-              <span className="text-2xl font-bold text-primary">TIKETKU INDONESIA</span>
+            <div className="flex items-center">
+              <Link href="/" className="flex items-center">
+                <img 
+                  src="/images/tiketku-logo.png" 
+                  alt="TIKETKU INDONESIA" 
+                  className="h-10 w-auto object-contain"
+                  data-testid="logo-image"
+                />
+              </Link>
             </div>
             
             <nav className="flex space-x-6">

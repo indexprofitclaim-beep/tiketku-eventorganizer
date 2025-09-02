@@ -39,7 +39,7 @@ export default function EventForm({ event, onSuccess }: EventFormProps) {
       title: event?.title || "",
       description: event?.description || "",
       category: event?.category || "",
-      date: event?.date ? new Date(event.date).toISOString().slice(0, 16) : "",
+      date: event?.date ? new Date(event.date) : new Date(),
       duration: event?.duration || 2,
       location: event?.location || "",
       maxAttendees: event?.maxAttendees || 50,
@@ -170,7 +170,8 @@ export default function EventForm({ event, onSuccess }: EventFormProps) {
                   <Textarea 
                     rows={4} 
                     placeholder="Describe your event..." 
-                    {...field} 
+                    {...field}
+                    value={field.value || ""} 
                     data-testid="textarea-event-description"
                   />
                 </FormControl>
@@ -189,7 +190,9 @@ export default function EventForm({ event, onSuccess }: EventFormProps) {
                   <FormControl>
                     <Input 
                       type="datetime-local" 
-                      {...field} 
+                      {...field}
+                      value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""}
+                      onChange={(e) => field.onChange(new Date(e.target.value))}
                       data-testid="input-event-date"
                     />
                   </FormControl>
@@ -272,7 +275,8 @@ export default function EventForm({ event, onSuccess }: EventFormProps) {
                       min="0" 
                       step="0.01"
                       placeholder="0" 
-                      {...field} 
+                      {...field}
+                      value={field.value || ""} 
                       data-testid="input-event-price"
                     />
                   </FormControl>

@@ -57,6 +57,13 @@ export default function Events() {
     const matchesStatus = statusFilter === "all" || event.status === statusFilter;
     
     return matchesSearch && matchesCategory && matchesStatus;
+  }).sort((a, b) => {
+    // Prioritize Jackson Wang events  
+    if (a.title.includes("Jackson Wang") && !b.title.includes("Jackson Wang")) return -1;
+    if (!a.title.includes("Jackson Wang") && b.title.includes("Jackson Wang")) return 1;
+    
+    // Otherwise sort by creation date (newest first)
+    return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
   }) || [];
 
   const handleEditEvent = (event: Event) => {

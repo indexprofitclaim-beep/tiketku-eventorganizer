@@ -22,7 +22,16 @@ export default function Dashboard() {
     queryKey: ["/api/events"],
   });
 
-  const recentEvents = events?.slice(0, 3) || [];
+  const sortedEvents = events?.sort((a, b) => {
+    // Prioritize Jackson Wang events
+    if (a.title.includes("Jackson Wang") && !b.title.includes("Jackson Wang")) return -1;
+    if (!a.title.includes("Jackson Wang") && b.title.includes("Jackson Wang")) return 1;
+    
+    // Otherwise sort by creation date (newest first)
+    return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+  }) || [];
+  
+  const recentEvents = sortedEvents.slice(0, 3);
 
   const getCurrentMonth = () => {
     const now = new Date();

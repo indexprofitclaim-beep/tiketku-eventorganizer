@@ -57,9 +57,16 @@ export default function EventCard({
               <h3 className="text-lg font-semibold text-foreground truncate" data-testid={`event-title-${event.id}`}>
                 {event.title}
               </h3>
-              <Badge className={getStatusColor(event.status)} data-testid={`event-status-${event.id}`}>
-                {event.status}
-              </Badge>
+              <div className="flex gap-2">
+                {event.title.includes("Jackson Wang") && (
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white" data-testid={`coming-soon-badge-${event.id}`}>
+                    Coming Soon
+                  </Badge>
+                )}
+                <Badge className={getStatusColor(event.status)} data-testid={`event-status-${event.id}`}>
+                  {event.status}
+                </Badge>
+              </div>
             </div>
             
             <p className="text-muted-foreground text-sm mb-3 line-clamp-2" data-testid={`event-description-${event.id}`}>

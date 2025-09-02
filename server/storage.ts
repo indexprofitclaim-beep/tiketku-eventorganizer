@@ -44,6 +44,10 @@ export class MemStorage implements IStorage {
     const event: Event = { 
       ...insertEvent, 
       id,
+      description: insertEvent.description || null,
+      ticketPrice: insertEvent.ticketPrice || null,
+      imageUrl: insertEvent.imageUrl || null,
+      status: insertEvent.status || "upcoming",
       createdAt: now,
       updatedAt: now
     };
@@ -90,6 +94,7 @@ export class MemStorage implements IStorage {
     const attendee: Attendee = { 
       ...insertAttendee, 
       id,
+      phone: insertAttendee.phone || null,
       registeredAt: new Date(),
       attended: false
     };
@@ -115,3 +120,34 @@ export class MemStorage implements IStorage {
 }
 
 export const storage = new MemStorage();
+
+// Add sample events for demonstration
+(async () => {
+  // Jackson Wang event - Coming Soon
+  await storage.createEvent({
+    title: "Jackson Wang MAGICMAN 2 World Tour 2025-2026",
+    description: "Accept it, move on, live the magic. Jackson Wang presents MAGICMAN 2 World Tour with exclusive VIP packages and unforgettable experience.",
+    category: "Concert",
+    date: new Date("2025-10-18T19:00:00.000Z"),
+    duration: 3,
+    location: "Istora Senayan, Jakarta",
+    maxAttendees: 15000,
+    ticketPrice: "7800000",
+    imageUrl: "@assets/IMG-20250902-WA0004_1756825969170.jpg",
+    status: "upcoming"
+  });
+  
+  // BLACKPINK event
+  await storage.createEvent({
+    title: "BLACKPINK 2025 World Tour Jakarta",
+    description: "BLACKPINK is back with their highly anticipated 2025 World Tour! Experience the ultimate K-pop concert with spectacular performances and VIP packages.",
+    category: "Concert", 
+    date: new Date("2025-11-01T19:00:00.000Z"),
+    duration: 4,
+    location: "Gelora Bung Karno Main Stadium",
+    maxAttendees: 80000,
+    ticketPrice: "3800000",
+    imageUrl: "@assets/IMG-20250902-WA0009_1756825895137.jpg",
+    status: "upcoming"
+  });
+})();

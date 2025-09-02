@@ -133,7 +133,7 @@ export const storage = new MemStorage();
     location: "Istora Senayan, Jakarta",
     maxAttendees: 15000,
     ticketPrice: "7800000",
-    imageUrl: "@assets/IMG-20250902-WA0004_1756825969170.jpg",
+    imageUrl: "@assets/generated_images/Jackson_Wang_concert_performance_75ea934a.png",
     status: "upcoming"
   });
   
@@ -147,7 +147,7 @@ export const storage = new MemStorage();
     location: "Gelora Bung Karno Main Stadium",
     maxAttendees: 80000,
     ticketPrice: "3800000",
-    imageUrl: "@assets/IMG-20250902-WA0009_1756825895137.jpg",
+    imageUrl: "@assets/generated_images/BLACKPINK_K-pop_concert_c40752e0.png",
     status: "upcoming"
   });
 })();

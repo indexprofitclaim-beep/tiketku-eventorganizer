@@ -84,12 +84,14 @@ export default function Checkout() {
 
   useEffect(() => {
     // Parse URL parameters untuk mendapatkan data checkout
-    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const urlParams = new URLSearchParams(window.location.search);
     const eventId = params?.eventId;
     const ticketType = urlParams.get('ticketType');
     const quantity = parseInt(urlParams.get('quantity') || '1');
-    const seats = urlParams.get('seats')?.split(',') || [];
+    const seats = urlParams.get('seats')?.split(',').filter(s => s.length > 0) || [];
     const price = parseInt(urlParams.get('totalPrice') || '0');
+
+    console.log('Checkout Debug:', { eventId, ticketType, quantity, seats, price, urlParams: Object.fromEntries(urlParams) });
 
     if (eventId && ticketType && price > 0) {
       setCheckoutData({

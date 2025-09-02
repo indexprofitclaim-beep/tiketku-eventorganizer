@@ -30,23 +30,23 @@ export default function SubAdmin() {
   });
   const { toast } = useToast();
 
-  // Check admin authentication on component mount
+  // Check subadmin authentication on component mount
   useEffect(() => {
     const checkAuth = () => {
-      const authenticated = localStorage.getItem("adminAuthenticated");
-      const loginTime = localStorage.getItem("adminLoginTime");
+      const authenticated = localStorage.getItem("subadminAuthenticated");
+      const loginTime = localStorage.getItem("subadminLoginTime");
       
       if (authenticated && loginTime) {
         const now = Date.now();
         const login = parseInt(loginTime);
         const hoursPassed = (now - login) / (1000 * 60 * 60);
         
-        // Admin session expires after 8 hours
+        // Subadmin session expires after 8 hours
         if (hoursPassed < 8) {
           setIsAuthenticated(true);
         } else {
-          localStorage.removeItem("adminAuthenticated");
-          localStorage.removeItem("adminLoginTime");
+          localStorage.removeItem("subadminAuthenticated");
+          localStorage.removeItem("subadminLoginTime");
           setIsAuthenticated(false);
         }
       }
@@ -60,14 +60,14 @@ export default function SubAdmin() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("adminAuthenticated");
-    localStorage.removeItem("adminLoginTime");
+    localStorage.removeItem("subadminAuthenticated");
+    localStorage.removeItem("subadminLoginTime");
     setIsAuthenticated(false);
   };
 
   // If not authenticated, show login screen
   if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} />;
+    return <AdminLogin onLogin={handleLogin} role="subadmin" />;
   }
 
   // Load bank accounts from localStorage

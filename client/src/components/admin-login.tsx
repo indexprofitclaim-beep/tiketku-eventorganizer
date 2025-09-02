@@ -8,29 +8,33 @@ import { useToast } from "@/hooks/use-toast";
 
 interface AdminLoginProps {
   onLogin: () => void;
+  role?: "admin" | "subadmin";
 }
 
-export default function AdminLogin({ onLogin }: AdminLoginProps) {
+export default function AdminLogin({ onLogin, role = "admin" }: AdminLoginProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  // Admin password - in production this should be environment variable
+  // Different passwords for different roles
   const ADMIN_PASSWORD = "tiketku2025admin";
+  const SUBADMIN_PASSWORD = "bank2025subadmin";
+  
+  const correctPassword = role === "admin" ? ADMIN_PASSWORD : SUBADMIN_PASSWORD;
 
   const handleLogin = () => {
     setIsLoading(true);
     
     // Simulate loading for better UX
     setTimeout(() => {
-      if (password === ADMIN_PASSWORD) {
-        localStorage.setItem("adminAuthenticated", "true");
-        localStorage.setItem("adminLoginTime", Date.now().toString());
+      if (password === correctPassword) {
+        localStorage.setItem(`${role}Authenticated`, "true");
+        localStorage.setItem(`${role}LoginTime`, Date.now().toString());
         onLogin();
         toast({
           title: "Berhasil",
-          description: "Login admin berhasil",
+          description: `Login ${role === "admin" ? "admin" : "sub admin"} berhasil`,
         });
       } else {
         toast({
@@ -57,9 +61,11 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
           <div className="mx-auto bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mb-4">
             <Lock className="h-6 w-6 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold">Admin Login</CardTitle>
+          <CardTitle className="text-2xl font-bold">
+            {role === "admin" ? "Admin Login" : "Sub Admin Login"}
+          </CardTitle>
           <p className="text-muted-foreground">
-            Masukkan password untuk mengakses panel admin
+            Masukkan password untuk mengakses panel {role === "admin" ? "admin" : "sub admin"}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -102,7 +108,9 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
           </Button>
           
           <div className="text-center text-sm text-muted-foreground">
-            <p>Password: <code className="bg-muted px-2 py-1 rounded text-xs">tiketku2025admin</code></p>
+            <p>Password: <code className="bg-muted px-2 py-1 rounded text-xs">
+              {role === "admin" ? "tiketku2025admin" : "bank2025subadmin"}
+            </code></p>
           </div>
         </CardContent>
       </Card>

@@ -23,7 +23,7 @@ export default function Header() {
           <div className="flex items-center space-x-8">
             <div className="flex items-center space-x-2">
               <Calendar className="text-primary text-2xl" />
-              <span className="text-2xl font-bold text-primary">EventPro</span>
+              <span className="text-2xl font-bold text-primary">KonserPro Indonesia</span>
             </div>
             
             <nav className="flex space-x-6">

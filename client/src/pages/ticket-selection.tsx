@@ -344,17 +344,25 @@ export default function TicketSelection() {
                       </div>
                     </div>
 
-                    <Button 
-                      className="w-full" 
-                      size="lg"
-                      disabled={selectedSeats.length !== quantity}
-                      data-testid="button-proceed-payment"
-                    >
-                      {selectedSeats.length !== quantity 
-                        ? `Pilih ${quantity - selectedSeats.length} kursi lagi`
-                        : 'Lanjut ke Pembayaran'
+                    <Link 
+                      href={selectedSeats.length === quantity ? 
+                        `/checkout/${params.eventId}?ticketType=${selectedTicketType}&quantity=${quantity}&seats=${selectedSeats.join(',')}&totalPrice=${totalPrice}` 
+                        : '#'
                       }
-                    </Button>
+                      className="w-full"
+                    >
+                      <Button 
+                        className="w-full" 
+                        size="lg"
+                        disabled={selectedSeats.length !== quantity}
+                        data-testid="button-proceed-payment"
+                      >
+                        {selectedSeats.length !== quantity 
+                          ? `Pilih ${quantity - selectedSeats.length} kursi lagi`
+                          : 'Lanjut ke Pembayaran'
+                        }
+                      </Button>
+                    </Link>
                   </>
                 )}
 

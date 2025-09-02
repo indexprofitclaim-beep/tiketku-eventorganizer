@@ -9,6 +9,7 @@ import Events from "@/pages/events";
 import Calendar from "@/pages/calendar";
 import Attendees from "@/pages/attendees";
 import TicketSelection from "@/pages/ticket-selection";
+import Checkout from "@/pages/checkout";
 
 function Router() {
   return (
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/calendar" component={Calendar} />
       <Route path="/attendees" component={Attendees} />
       <Route path="/ticket-selection/:eventId" component={TicketSelection} />
+      <Route path="/checkout/:eventId" component={Checkout} />
       <Route component={NotFound} />
     </Switch>
   );

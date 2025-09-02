@@ -1,0 +1,106 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import Uppy from "@uppy/core";
+import { DashboardModal } from "@uppy/react";
+import "@uppy/core/dist/style.min.css";
+import "@uppy/dashboard/dist/style.min.css";
+import AwsS3 from "@uppy/aws-s3";
+import type { UploadResult } from "@uppy/core";
+import { Button } from "@/components/ui/button";
+
+interface PaymentProofUploaderProps {
+  onComplete?: (uploadURL: string) => void;
+  onError?: (error: string) => void;
+  disabled?: boolean;
+}
+
+/**
+ * Component untuk upload bukti pembayaran
+ */
+export function PaymentProofUploader({
+  onComplete,
+  onError,
+  disabled = false
+}: PaymentProofUploaderProps) {
+  const [showModal, setShowModal] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  const [uppy] = useState(() =>
+    new Uppy({
+      restrictions: {
+        maxNumberOfFiles: 1,
+        maxFileSize: 5242880, // 5MB
+        allowedFileTypes: ['image/*', '.pdf'],
+      },
+      autoProceed: false,
+    })
+      .use(AwsS3, {
+        shouldUseMultipart: false,
+        getUploadParameters: async () => {
+          try {
+            const response = await fetch('/api/payment-proof/upload-url', {
+              method: 'POST',
+            });
+            
+            if (!response.ok) {
+              throw new Error('Failed to get upload URL');
+            }
+            
+            const data = await response.json();
+            return {
+              method: 'PUT' as const,
+              url: data.uploadURL,
+            };
+          } catch (error) {
+            onError?.('Gagal mendapatkan URL upload');
+            throw error;
+          }
+        },
+      })
+      .on('upload', () => {
+        setIsUploading(true);
+      })
+      .on('complete', (result) => {
+        setIsUploading(false);
+        setShowModal(false);
+        
+        if (result.successful && result.successful.length > 0) {
+          const uploadURL = result.successful[0].uploadURL;
+          if (uploadURL) {
+            onComplete?.(uploadURL);
+          } else {
+            onError?.('Upload berhasil tapi tidak mendapat URL file');
+          }
+        } else {
+          onError?.('Upload gagal');
+        }
+      })
+      .on('upload-error', (file, error) => {
+        setIsUploading(false);
+        console.error('Upload error:', error);
+        onError?.('Gagal upload file: ' + error.message);
+      })
+  );
+
+  return (
+    <div>
+      <Button 
+        onClick={() => setShowModal(true)} 
+        disabled={disabled || isUploading}
+        variant="outline"
+        className="w-full"
+        data-testid="button-upload-payment-proof"
+      >
+        {isUploading ? "Mengupload..." : "📎 Upload Bukti Transfer"}
+      </Button>
+
+      <DashboardModal
+        uppy={uppy}
+        open={showModal}
+        onRequestClose={() => !isUploading && setShowModal(false)}
+        proudlyDisplayPoweredByUppy={false}
+        note="Hanya file gambar (JPG, PNG) atau PDF dengan ukuran maksimal 5MB"
+      />
+    </div>
+  );
+}

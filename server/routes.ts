@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertEventSchema, insertAttendeeSchema, updateEventSchema } from "@shared/schema";
 import { z } from "zod";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Events endpoints
@@ -138,6 +139,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting attendee:", error);
       res.status(500).json({ error: "Failed to delete attendee" });
+    }
+  });
+
+  // Payment proof upload endpoint
+  app.post("/api/payment-proof/upload-url", async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getPaymentProofUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting payment proof upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
     }
   });
 

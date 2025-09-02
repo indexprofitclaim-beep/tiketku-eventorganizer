@@ -1,212 +1,172 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import Header from "@/components/layout/header";
-import Sidebar from "@/components/layout/sidebar";
-import EventCard from "@/components/events/event-card";
-import EventForm from "@/components/events/event-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Search, Filter, Plus, Calendar } from "lucide-react";
-import { Event, eventCategories } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { Search, Calendar, MapPin, Clock, ArrowRight } from "lucide-react";
+import { Event } from "@shared/schema";
 import LoadingSpinner from "@/components/ui/loading-spinner";
+import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge";
 
 export default function Events() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<Event | undefined>();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const { data: events, isLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (eventId: string) => {
-      await apiRequest("DELETE", `/api/events/${eventId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
-      toast({
-        title: "Success",
-        description: "Event deleted successfully",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
   });
 
   const filteredEvents = events?.filter((event) => {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.description?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "all" || event.category === categoryFilter;
-    const matchesStatus = statusFilter === "all" || event.status === statusFilter;
     
-    return matchesSearch && matchesCategory && matchesStatus;
+    return matchesSearch && matchesCategory;
   }).sort((a, b) => {
     // Prioritize Jackson Wang events  
     if (a.title.includes("Jackson Wang") && !b.title.includes("Jackson Wang")) return -1;
     if (!a.title.includes("Jackson Wang") && b.title.includes("Jackson Wang")) return 1;
     
-    // Otherwise sort by creation date (newest first)
-    return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    // Otherwise sort by date (upcoming first)
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
   }) || [];
-
-  const handleEditEvent = (event: Event) => {
-    setEditingEvent(event);
-  };
-
-  const handleDeleteEvent = (eventId: string) => {
-    if (confirm("Are you sure you want to delete this event?")) {
-      deleteMutation.mutate(eventId);
-    }
-  };
-
-  const handleCreateEvent = () => {
-    setIsCreateModalOpen(true);
-  };
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       
-      <div className="flex">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
-          <div className="mb-8">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h1 className="text-3xl font-bold text-foreground">Events</h1>
-                <p className="text-muted-foreground mt-1">
-                  Manage all your events in one place
-                </p>
-              </div>
-              <Button onClick={handleCreateEvent} data-testid="button-create-event">
-                <Plus className="mr-2 h-4 w-4" />
-                Create Event
-              </Button>
-            </div>
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        <div className="mb-8">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-foreground mb-4">🎵 Konser & Event Musik</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Temukan dan pesan tiket konser artis internasional terbaik di Indonesia
+            </p>
+          </div>
 
-            {/* Filters */}
-            <Card className="mb-6">
-              <CardContent className="p-4">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search events..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                      data-testid="input-search-events"
-                    />
-                  </div>
-                  
-                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                    <SelectTrigger className="w-40" data-testid="select-category-filter">
-                      <SelectValue placeholder="Category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Categories</SelectItem>
-                      {eventCategories.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-32" data-testid="select-status-filter">
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="upcoming">Upcoming</SelectItem>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
+          {/* Search & Filters */}
+          <Card className="mb-8">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Cari konser atau artis..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 text-lg h-12"
+                    data-testid="input-search-events"
+                  />
+                </div>
+                
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger className="w-48 h-12" data-testid="select-category-filter">
+                    <SelectValue placeholder="Kategori" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Kategori</SelectItem>
+                    <SelectItem value="K-Pop">K-Pop</SelectItem>
+                    <SelectItem value="Pop">Pop</SelectItem>
+                    <SelectItem value="Rock">Rock</SelectItem>
+                    <SelectItem value="Jazz">Jazz</SelectItem>
+                    <SelectItem value="Electronic">Electronic</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Events Grid */}
+          {isLoading ? (
+            <LoadingSpinner />
+          ) : filteredEvents.length === 0 ? (
+            <Card>
+              <CardContent className="p-12">
+                <div className="text-center text-muted-foreground">
+                  <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p className="text-lg font-medium mb-2">
+                    {events?.length === 0 ? "Belum ada konser tersedia" : "Tidak ada konser yang sesuai"}
+                  </p>
+                  <p className="text-sm">
+                    {events?.length === 0 
+                      ? "Konser akan segera hadir. Stay tuned!" 
+                      : "Coba ubah kata kunci pencarian atau filter"
+                    }
+                  </p>
                 </div>
               </CardContent>
             </Card>
-
-            {/* Events List */}
-            {isLoading ? (
-              <LoadingSpinner />
-            ) : filteredEvents.length === 0 ? (
-              <Card>
-                <CardContent className="p-12">
-                  <div className="text-center text-muted-foreground">
-                    <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p className="text-lg font-medium mb-2">
-                      {events?.length === 0 ? "No events yet" : "No events match your filters"}
-                    </p>
-                    <p className="text-sm mb-4">
-                      {events?.length === 0 
-                        ? "Create your first event to get started" 
-                        : "Try adjusting your search or filters"
-                      }
-                    </p>
-                    {events?.length === 0 && (
-                      <Button onClick={handleCreateEvent} data-testid="button-create-first-event">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Create Event
-                      </Button>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredEvents.map((event) => (
+                <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
+                  <div className="relative">
+                    {event.imageUrl ? (
+                      <img 
+                        src={event.imageUrl} 
+                        alt={event.title}
+                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-48 bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                        <Calendar className="h-12 w-12 text-white" />
+                      </div>
                     )}
+                    <div className="absolute top-3 right-3">
+                      <Badge variant="secondary" className="bg-white/90 text-black">
+                        {event.category}
+                      </Badge>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {filteredEvents.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    onEdit={handleEditEvent}
-                    onDelete={handleDeleteEvent}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Event Creation Modal */}
-          <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-            <DialogContent className="max-w-2xl">
-              <EventForm onSuccess={() => setIsCreateModalOpen(false)} />
-            </DialogContent>
-          </Dialog>
-
-          {/* Event Edit Modal */}
-          <Dialog open={!!editingEvent} onOpenChange={() => setEditingEvent(undefined)}>
-            <DialogContent className="max-w-2xl">
-              {editingEvent && (
-                <EventForm
-                  event={editingEvent}
-                  onSuccess={() => setEditingEvent(undefined)}
-                />
-              )}
-            </DialogContent>
-          </Dialog>
-        </main>
-      </div>
+                  
+                  <CardContent className="p-4">
+                    <h3 className="font-bold text-lg mb-2 line-clamp-2">{event.title}</h3>
+                    <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{event.description}</p>
+                    
+                    <div className="space-y-2 mb-4">
+                      <div className="flex items-center text-sm text-muted-foreground">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        {new Date(event.date).toLocaleDateString('id-ID', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </div>
+                      <div className="flex items-center text-sm text-muted-foreground">
+                        <MapPin className="h-4 w-4 mr-2" />
+                        {event.location}
+                      </div>
+                      <div className="flex items-center text-sm text-muted-foreground">
+                        <Clock className="h-4 w-4 mr-2" />
+                        {event.duration || '3 jam'}
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Mulai dari</p>
+                        <p className="font-bold text-lg">
+                          Rp {parseInt(event.ticketPrice || '0').toLocaleString('id-ID')}
+                        </p>
+                      </div>
+                      <Link href={`/ticket-selection/${event.id}`}>
+                        <Button className="group/btn">
+                          Beli Tiket
+                          <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

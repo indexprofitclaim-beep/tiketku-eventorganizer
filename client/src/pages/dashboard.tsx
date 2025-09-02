@@ -3,6 +3,7 @@ import { useState } from "react";
 import Header from "@/components/layout/header";
 import EventCard from "@/components/events/event-card";
 import EventForm from "@/components/events/event-form";
+import HeroSlideshow from "@/components/HeroSlideshow";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -48,25 +49,8 @@ export default function Dashboard() {
       <Header />
       
       <main className="w-full">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white py-16">
-          <div className="max-w-6xl mx-auto px-6 text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              Konser Terbesar Indonesia
-            </h1>
-            <p className="text-xl md:text-2xl mb-8 opacity-90">
-              Nikmati pengalaman konser internasional terbaik 2025-2026
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-100 font-semibold px-8">
-                Lihat Semua Konser
-              </Button>
-              <Button variant="outline" size="lg" className="border-white text-white hover:bg-white hover:text-purple-600 font-semibold px-8">
-                Info Tiket VIP
-              </Button>
-            </div>
-          </div>
-        </div>
+        {/* Hero Section with Slideshow */}
+        <HeroSlideshow />
 
         {/* Konser Unggulan */}
         <div className="max-w-6xl mx-auto px-6 py-12">

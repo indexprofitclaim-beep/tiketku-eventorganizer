@@ -10,10 +10,10 @@ export default function Header() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const navItems = [
-    { path: "/dashboard", label: "Dashboard", id: "dashboard" },
-    { path: "/events", label: "Events", id: "events" },
-    { path: "/calendar", label: "Calendar", id: "calendar" },
-    { path: "/attendees", label: "Attendees", id: "attendees" },
+    { path: "/", label: "Beranda", id: "home" },
+    { path: "/events", label: "Konser", id: "events" },
+    { path: "/tickets", label: "Tiket", id: "tickets" },
+    { path: "/contact", label: "Kontak", id: "contact" },
   ];
 
   return (
@@ -45,33 +45,13 @@ export default function Header() {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-              <DialogTrigger asChild>
-                <Button data-testid="button-create-event">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create Event
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-                <EventForm onSuccess={() => setIsCreateModalOpen(false)} />
-              </DialogContent>
-            </Dialog>
+            <Button variant="outline" data-testid="button-buy-tickets">
+              Beli Tiket
+            </Button>
             
-            <div className="relative">
-              <Button variant="ghost" size="sm" className="relative" data-testid="button-notifications">
-                <Bell className="h-4 w-4" />
-                <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full text-xs px-1.5 py-0.5">
-                  3
-                </span>
-              </Button>
-            </div>
-            
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                <span className="text-sm font-medium">JA</span>
-              </div>
-              <span className="text-sm font-medium" data-testid="text-username">John Admin</span>
-            </div>
+            <Button data-testid="button-vip-packages">
+              Paket VIP
+            </Button>
           </div>
         </div>
       </div>

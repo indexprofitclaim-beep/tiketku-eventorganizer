@@ -31,12 +31,39 @@ export default function SubAdmin() {
   // Load bank accounts from localStorage
   useEffect(() => {
     const stored = localStorage.getItem("bankAccounts");
+    console.log("Loading from localStorage:", stored);
     if (stored) {
       try {
-        setBankAccounts(JSON.parse(stored));
+        const accounts = JSON.parse(stored);
+        console.log("Parsed accounts:", accounts);
+        setBankAccounts(accounts);
       } catch (error) {
         console.error("Error loading bank accounts:", error);
       }
+    } else {
+      // Initialize with default accounts if none exist
+      const defaultAccounts = [
+        {
+          bank: "Bank BCA",
+          accountNumber: "1234567890", 
+          accountName: "TIKETKU INDONESIA",
+          code: "014"
+        },
+        {
+          bank: "Bank Mandiri",
+          accountNumber: "0987654321",
+          accountName: "TIKETKU INDONESIA", 
+          code: "008"
+        },
+        {
+          bank: "Bank BNI",
+          accountNumber: "1122334455",
+          accountName: "TIKETKU INDONESIA",
+          code: "009"
+        }
+      ];
+      setBankAccounts(defaultAccounts);
+      localStorage.setItem("bankAccounts", JSON.stringify(defaultAccounts));
     }
   }, []);
 

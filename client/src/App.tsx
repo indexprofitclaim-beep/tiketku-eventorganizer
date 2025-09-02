@@ -10,6 +10,7 @@ import Calendar from "@/pages/calendar";
 import Attendees from "@/pages/attendees";
 import TicketSelection from "@/pages/ticket-selection";
 import Checkout from "@/pages/checkout";
+import AdminPage from "@/pages/admin";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/attendees" component={Attendees} />
       <Route path="/ticket-selection/:eventId" component={TicketSelection} />
       <Route path="/checkout/:eventId" component={Checkout} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

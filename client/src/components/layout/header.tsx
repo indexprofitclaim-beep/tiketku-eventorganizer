@@ -14,6 +14,7 @@ export default function Header() {
     { path: "/events", label: "Konser", id: "events" },
     { path: "/tickets", label: "Tiket", id: "tickets" },
     { path: "/contact", label: "Kontak", id: "contact" },
+    { path: "/admin", label: "🛠️ Admin", id: "admin" },
   ];
 
   return (

@@ -84,14 +84,27 @@ export default function AdminPage() {
 
   const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
+    enabled: isAuthenticated,
   });
 
   const { data: attendees, isLoading: attendeesLoading } = useQuery<Attendee[]>({
     queryKey: ["/api/attendees"],
+    enabled: isAuthenticated,
   });
 
   const { data: analytics, isLoading: analyticsLoading } = useQuery<any>({
     queryKey: ["/api/analytics"],
+    enabled: isAuthenticated,
+  });
+
+  const deleteEventMutation = useMutation({
+    mutationFn: async (eventId: string) => {
+      await apiRequest(`/api/events/${eventId}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+    },
   });
 
   // Check admin authentication on component mount
@@ -121,14 +134,16 @@ export default function AdminPage() {
 
   // Load bank accounts from localStorage on component mount
   useEffect(() => {
-    const savedBankAccounts = localStorage.getItem('bankAccounts');
-    if (savedBankAccounts) {
-      setBankAccounts(JSON.parse(savedBankAccounts));
-    }
+    if (isAuthenticated) {
+      const savedBankAccounts = localStorage.getItem('bankAccounts');
+      if (savedBankAccounts) {
+        setBankAccounts(JSON.parse(savedBankAccounts));
+      }
 
-    const savedWebsiteSettings = localStorage.getItem('websiteSettings');
-    if (savedWebsiteSettings) {
-      setWebsiteSettings(JSON.parse(savedWebsiteSettings));
+      const savedWebsiteSettings = localStorage.getItem('websiteSettings');
+      if (savedWebsiteSettings) {
+        setWebsiteSettings(JSON.parse(savedWebsiteSettings));
+      }
     }
   }, [isAuthenticated]);
 
@@ -146,17 +161,6 @@ export default function AdminPage() {
   if (!isAuthenticated) {
     return <AdminLogin onLogin={handleLogin} />;
   }
-
-  const deleteEventMutation = useMutation({
-    mutationFn: async (eventId: string) => {
-      await apiRequest(`/api/events/${eventId}`, "DELETE");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
-    },
-  });
-
   const handleDeleteEvent = async (eventId: string) => {
     if (window.confirm("Yakin ingin menghapus event ini?")) {
       deleteEventMutation.mutate(eventId);

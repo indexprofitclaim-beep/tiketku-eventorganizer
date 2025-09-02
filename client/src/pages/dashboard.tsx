@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Calendar, Plus } from "lucide-react";
 import { Event } from "@shared/schema";
 import LoadingSpinner from "@/components/ui/loading-spinner";
+import { Link } from "wouter";
 
 export default function Dashboard() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -191,13 +192,15 @@ export default function Dashboard() {
 
                           {/* Action Buttons */}
                           <div className="flex gap-3 mt-6">
-                            <Button 
-                              className="flex-1" 
-                              size="lg"
-                              disabled={event.title.includes("Jackson Wang")}
-                            >
-                              {event.title.includes("Jackson Wang") ? "Coming Soon" : "Beli Tiket"}
-                            </Button>
+                            <Link href={`/ticket-selection/${event.id}`} className="flex-1">
+                              <Button 
+                                className="w-full" 
+                                size="lg"
+                                data-testid={`button-buy-ticket-${event.id}`}
+                              >
+                                Beli Tiket
+                              </Button>
+                            </Link>
                             <Button variant="outline" size="lg">
                               Detail Lengkap
                             </Button>

@@ -31,11 +31,9 @@ export default function SubAdmin() {
   // Load bank accounts from localStorage
   useEffect(() => {
     const stored = localStorage.getItem("bankAccounts");
-    console.log("Loading from localStorage:", stored);
     if (stored) {
       try {
         const accounts = JSON.parse(stored);
-        console.log("Parsed accounts:", accounts);
         setBankAccounts(accounts);
       } catch (error) {
         console.error("Error loading bank accounts:", error);

@@ -33,7 +33,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 bg-card border-r border-border hidden lg:block">
+    <aside className="w-64 bg-card border-r border-border block">
       <div className="p-6">
         <nav className="space-y-2">
           {navItems.map((item) => {

@@ -26,7 +26,7 @@ export default function Header() {
               <span className="text-2xl font-bold text-primary">EventPro</span>
             </div>
             
-            <nav className="hidden md:flex space-x-6">
+            <nav className="flex space-x-6">
               {navItems.map((item) => (
                 <Link
                   key={item.id}

@@ -4,6 +4,7 @@ import { Calendar, Bell, Plus } from "lucide-react";
 import { useState } from "react";
 import EventForm from "../events/event-form";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import logoUrl from "@/assets/tiketku-logo.png";
 
 export default function Header() {
   const [location] = useLocation();
@@ -24,16 +25,20 @@ export default function Header() {
             <div className="flex items-center">
               <Link href="/" className="flex items-center">
                 <img 
-                  src="/images/tiketku-logo.png?v=1" 
+                  src={logoUrl} 
                   alt="TIKETKU INDONESIA" 
-                  className="h-10 w-auto object-contain"
+                  className="h-12 w-auto object-contain"
                   data-testid="logo-image"
                   onError={(e) => {
-                    console.error('Logo failed to load');
+                    console.error('Logo failed to load:', logoUrl);
+                    // Fallback to text if logo fails
                     e.currentTarget.style.display = 'none';
+                    const fallback = document.createElement('span');
+                    fallback.textContent = 'TIKETKU INDONESIA';
+                    fallback.className = 'text-xl font-bold text-primary';
+                    e.currentTarget.parentNode?.appendChild(fallback);
                   }}
                 />
-                <span className="text-xl font-bold text-primary ml-2">TIKETKU INDONESIA</span>
               </Link>
             </div>
             

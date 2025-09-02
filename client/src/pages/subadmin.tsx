@@ -55,21 +55,6 @@ export default function SubAdmin() {
     checkAuth();
   }, []);
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("subadminAuthenticated");
-    localStorage.removeItem("subadminLoginTime");
-    setIsAuthenticated(false);
-  };
-
-  // If not authenticated, show login screen
-  if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} role="subadmin" />;
-  }
-
   // Load bank accounts from localStorage
   useEffect(() => {
     const stored = localStorage.getItem("bankAccounts");
@@ -105,7 +90,22 @@ export default function SubAdmin() {
       setBankAccounts(defaultAccounts);
       localStorage.setItem("bankAccounts", JSON.stringify(defaultAccounts));
     }
-  }, []);
+  }, [isAuthenticated]);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("subadminAuthenticated");
+    localStorage.removeItem("subadminLoginTime");
+    setIsAuthenticated(false);
+  };
+
+  // If not authenticated, show login screen
+  if (!isAuthenticated) {
+    return <AdminLogin onLogin={handleLogin} role="subadmin" />;
+  }
 
   // Save bank accounts to localStorage
   const saveBankAccounts = (accounts: BankAccount[]) => {

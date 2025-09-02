@@ -59,6 +59,40 @@ export default function AdminPage() {
     primaryColor: "#8B5CF6",
     secondaryColor: "#EC4899"
   });
+  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([
+    {
+      bank: "Bank BCA",
+      accountNumber: "1234567890",
+      accountName: "TIKETKU INDONESIA",
+      code: "014"
+    },
+    {
+      bank: "Bank Mandiri", 
+      accountNumber: "0987654321",
+      accountName: "TIKETKU INDONESIA",
+      code: "008"
+    },
+    {
+      bank: "Bank BNI",
+      accountNumber: "1122334455",
+      accountName: "TIKETKU INDONESIA", 
+      code: "009"
+    }
+  ]);
+
+  const queryClient = useQueryClient();
+
+  const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
+    queryKey: ["/api/events"],
+  });
+
+  const { data: attendees, isLoading: attendeesLoading } = useQuery<Attendee[]>({
+    queryKey: ["/api/attendees"],
+  });
+
+  const { data: analytics, isLoading: analyticsLoading } = useQuery<any>({
+    queryKey: ["/api/analytics"],
+  });
 
   // Check admin authentication on component mount
   useEffect(() => {
@@ -85,6 +119,19 @@ export default function AdminPage() {
     checkAuth();
   }, []);
 
+  // Load bank accounts from localStorage on component mount
+  useEffect(() => {
+    const savedBankAccounts = localStorage.getItem('bankAccounts');
+    if (savedBankAccounts) {
+      setBankAccounts(JSON.parse(savedBankAccounts));
+    }
+
+    const savedWebsiteSettings = localStorage.getItem('websiteSettings');
+    if (savedWebsiteSettings) {
+      setWebsiteSettings(JSON.parse(savedWebsiteSettings));
+    }
+  }, [isAuthenticated]);
+
   const handleLogin = () => {
     setIsAuthenticated(true);
   };
@@ -99,54 +146,6 @@ export default function AdminPage() {
   if (!isAuthenticated) {
     return <AdminLogin onLogin={handleLogin} />;
   }
-
-  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([
-    {
-      bank: "Bank BCA",
-      accountNumber: "1234567890",
-      accountName: "TIKETKU INDONESIA",
-      code: "014"
-    },
-    {
-      bank: "Bank Mandiri", 
-      accountNumber: "0987654321",
-      accountName: "TIKETKU INDONESIA",
-      code: "008"
-    },
-    {
-      bank: "Bank BNI",
-      accountNumber: "1122334455",
-      accountName: "TIKETKU INDONESIA", 
-      code: "009"
-    }
-  ]);
-
-  const queryClient = useQueryClient();
-
-  // Load bank accounts from localStorage on component mount
-  useEffect(() => {
-    const savedBankAccounts = localStorage.getItem('bankAccounts');
-    if (savedBankAccounts) {
-      setBankAccounts(JSON.parse(savedBankAccounts));
-    }
-
-    const savedWebsiteSettings = localStorage.getItem('websiteSettings');
-    if (savedWebsiteSettings) {
-      setWebsiteSettings(JSON.parse(savedWebsiteSettings));
-    }
-  }, []);
-
-  const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
-    queryKey: ["/api/events"],
-  });
-
-  const { data: attendees, isLoading: attendeesLoading } = useQuery<Attendee[]>({
-    queryKey: ["/api/attendees"],
-  });
-
-  const { data: analytics, isLoading: analyticsLoading } = useQuery<any>({
-    queryKey: ["/api/analytics"],
-  });
 
   const deleteEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
